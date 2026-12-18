@@ -43,6 +43,11 @@ add_filter( 'pre_render_block', function ( $rendered, $block ) {
 add_filter( 'the_content', function ( $content ) {
     if ( ! is_admin() && ! is_feed() ) {
         $content = str_replace( 'vayu.techsolution@gmail.com', 'info@vayutechsolutions.net', $content );
+        $content = preg_replace(
+            '~VayuTech Solutions\s*<br\s*/?>\s*1206A, T-5, Sector 75\s*<br\s*/?>\s*Noida, Uttar Pradesh 201301\s*<br\s*/?>\s*India~i',
+            '<strong style="color:var(--vts-brand)">Vayutech Solutions</strong><br>H-121, G-03, Sector 63<br>Noida – 201301',
+            $content
+        );
         // Remove the legacy contact strip; contact links now live in the header.
         $content = preg_replace(
             '~<div style="background:\#171717;color:\#fff;padding:10px 7%;font-size:13px;">\s*<div[^>]*><span>VayuTech Solutions · Noida, Uttar Pradesh</span><span>info@vayutechsolutions\.net · 24/7 support</span></div>\s*</div>~u',
@@ -74,6 +79,44 @@ add_filter( 'the_content', function ( $content ) {
         $content = $tags->get_updated_html();
         // Update homepage sections at render time; keep stored page content intact.
         if ( is_front_page() && is_main_query() && in_the_loop() ) {
+            // Add service imagery while preserving the page's existing card copy.
+            $content = preg_replace_callback( '~<section\b[^>]*\bid="section-services"[^>]*>.*?</section>~is', static function ( $section ) {
+                $services = array(
+                    'Network Management' => array( 'network', 'Network monitoring center with orange network cabling' ),
+                    'Fiber & FTTx' => array( 'fiber', 'Fiber distribution cabinet serving a residential neighborhood' ),
+                    'Wireless Communication' => array( 'wireless', 'Rooftop wireless antennas connecting buildings at sunset' ),
+                    'Towers & ICT' => array( 'towers', 'Telecommunications tower and infrastructure technicians' ),
+                    'Security & Surveillance' => array( 'security', 'Surveillance camera and security monitoring center' ),
+                    'AMC & SLA Support' => array( 'support', 'Service engineer inspecting network equipment' ),
+                );
+                $base = wp_make_link_relative( get_template_directory_uri() . '/assets/images/' );
+                $html = preg_replace_callback( '~<article\b[^>]*>(.*?)</article>~is', static function ( $card ) use ( $services, $base ) {
+                    if ( ! preg_match( '~<h3\b[^>]*>(.*?)</h3>~is', $card[1], $heading ) ) {
+                        return $card[0];
+                    }
+                    $title = html_entity_decode( trim( strip_tags( $heading[1] ) ), ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+                    if ( ! isset( $services[ $title ] ) ) {
+                        return $card[0];
+                    }
+                    $service = $services[ $title ];
+                    $copy = preg_replace( '~^.*?(?=<h3\b)~is', '', $card[1] );
+                    return '<article class="vts-service-card"><img src="' . esc_url( $base . 'vayutech-service-' . $service[0] . '.png' ) . '" alt="' . esc_attr( $service[1] ) . '" width="1584" height="992" loading="lazy" decoding="async">' . $copy . '</article>';
+                }, $section[0] );
+                $html = str_replace( 'One partner for connected operations.', 'Technology that keeps your business connected.', $html );
+                $tags = new WP_HTML_Tag_Processor( $html );
+                $div = 0;
+                while ( $tags->next_tag() ) {
+                    $tag = $tags->get_tag();
+                    if ( $tag === 'SECTION' ) {
+                        $tags->add_class( 'vts-services' );
+                        $tags->remove_attribute( 'style' );
+                    } elseif ( $tag === 'DIV' && $div < 2 ) {
+                        $tags->add_class( $div++ === 0 ? 'vts-services__inner' : 'vts-services__grid' );
+                        $tags->remove_attribute( 'style' );
+                    }
+                }
+                return $tags->get_updated_html();
+            }, $content );
             $content = preg_replace_callback( '~<section\b[^>]*>(?:(?!</section>).)*</section>~is', static function ( $match ) {
                 if ( strpos( $match[0], '<h1' ) === false || strpos( $match[0], 'Empowering connectivity.' ) === false ) {
                     return $match[0];
@@ -177,7 +220,7 @@ HTML;
 add_action( 'wp_body_open', function () {
     $home = wp_make_link_relative( home_url( '/' ) );
     $logo = wp_make_link_relative( get_template_directory_uri() . '/assets/vayutech-logo.png' );
-    $links = array( 'About' => '#section-about', 'Products' => 'products/', 'Services' => 'solutions/', 'Contact' => 'contact/' );
+    $links = array( 'About' => '#section-about', 'Products' => 'products/', 'Services' => '#section-services', 'Contact' => '#section-contact' );
     ?>
     <header class="vts-header">
         <div class="vts-header__row">

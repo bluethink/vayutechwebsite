@@ -1,4 +1,17 @@
 /* Shared VTS palette, sampled from the supplied logo. */
+.vts-services{padding:48px 7%;background:#f3f1ee;color:#202020;scroll-margin-top:120px}
+.vts-services *{box-sizing:border-box}
+.vts-services__inner{max-width:1180px;margin:0 auto}
+.vts-services__inner>p{margin:0 0 8px;font-size:13px;line-height:1.4}
+/* Override the heading size and line height stored inline in the page. */
+.vts-services__inner>h2{margin:0 0 24px;font-size:36px!important;line-height:1.2!important;text-wrap:balance}
+.vts-services__grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.vts-service-card{min-width:0;padding:20px 20px 28px;background:#fff;border-radius:20px;box-shadow:0 12px 32px #34251d12;text-align:center}
+.vts-service-card img{display:block;width:100%;height:auto;aspect-ratio:8/5;object-fit:cover;border-radius:14px}
+.vts-service-card h3{margin:22px 0 12px;color:var(--vts-brand);font:700 20px/1.25 Arial,sans-serif}
+.vts-service-card p{margin:0;font:15px/1.65 Arial,sans-serif;color:#473e39}
+@media(max-width:960px){.vts-services__grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.vts-services{padding:48px 20px}.vts-services__inner>h2{font-size:28px!important}.vts-services__grid{grid-template-columns:1fr}.vts-service-card{padding:18px 18px 26px}}
 :root{--display:Arial,sans-serif;--vts-brand:#ba4517;--vts-brand-hover:#983812;--vts-brand-light:#f29b79;--vts-brand-soft:#f8eee9}
 body{--wp--preset--color--color3:var(--vts-brand);--wp--preset--color--color-3:var(--vts-brand);--wp--preset--color--primary:var(--vts-brand);--wp--preset--color--color1:var(--vts-brand-soft);--wp--preset--color--color-1:var(--vts-brand-soft);--wp--preset--gradient--gradient-one:linear-gradient(135deg,var(--vts-brand-soft),#efd0c3)}
 .wp-site-blocks .wp-element-button,.wp-site-blocks .wp-block-button__link{background-color:var(--vts-brand);color:#fff}
